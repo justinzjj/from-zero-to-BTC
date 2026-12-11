@@ -1,0 +1,18 @@
+.l4-row,.l4-grid,.l4-gates{display:grid;gap:14px;margin:18px 0}
+.l4-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.l4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.l4-tile,.l4-ticket{padding:16px 20px;background:#30343b;border:1px solid #4b515c;border-radius:7px;min-width:0}
+.l4-tile h3,.l4-ticket h3{margin:0 0 6px;font-size:21px}.l4-tile p,.l4-ticket p{margin:0;color:#c8cfd9}
+.l4-ticket{border-left:4px solid var(--gold);background:linear-gradient(108deg,#383630,#30343b 75%)}
+.l4-ticket strong{display:block;font:600 clamp(25px,3.2vw,43px)/1.25 'SFMono-Regular',Consolas,monospace;color:#f2d39a}.l4-ticket small{font-size:.45em}
+.l4-ticket code{font-size:16px}.l4-ticket p{margin-top:8px}
+.l4-gates{grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;counter-reset:gate}
+.l4-gates li{position:relative;counter-increment:gate;margin:0;padding:14px;border:1px solid var(--line);border-top:3px solid var(--wire);border-radius:4px;background:var(--panel)}
+.l4-gates li::before{content:counter(gate,decimal-leading-zero);display:block;font:16px/1.6 monospace;color:var(--wire)}
+.l4-gates li p{font-size:16px;line-height:1.5;margin:5px 0}.l4-gates li:nth-child(n+4){border-top-color:var(--gold)}
+.l4-sequence{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:17px 0}.l4-sequence b{padding:9px 14px;border:1px solid var(--line);background:var(--panel);border-radius:5px}.l4-sequence i{color:var(--wire);font-style:normal}
+.l4-return{display:inline-block;border-left:2px solid #e1a49d;border-bottom:2px solid #e1a49d;border-radius:0 0 0 6px;color:#f0b7aa;padding:0 0 5px 12px;margin:-7px 0 6px 1rem}
+.l4-detail{font-size:16px;color:#c1c9d4;margin:12px 0}.l4-detail summary{cursor:pointer;color:#b6cde0}.l4-detail p{margin:6px 0}
+.l4-sum{font:600 clamp(19px,2.8vw,38px)/1.5 'SFMono-Regular',Consolas,monospace;color:var(--state);margin:18px 0;overflow-wrap:anywhere}
+@media(max-width:900px){.l4-gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.l4-row,.l4-grid,.l4-gates{grid-template-columns:1fr}.l4-tile,.l4-ticket{padding:12px 15px}.l4-row,.l4-grid{gap:8px}.l4-sequence{gap:5px}.l4-sequence b{padding:5px 8px}}

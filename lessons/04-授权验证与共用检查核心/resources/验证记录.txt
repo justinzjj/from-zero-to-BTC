@@ -1,0 +1,39 @@
+第 04 讲 C++ 实验验证 · 2026-12-09
+环境：macOS arm64，Apple clang 17.0.0，C++17，pkg-config 链接 Homebrew OpenSSL 3.6.4。
+仓库根运行 bash code/lesson-04/run.sh，编译到 code/build/lesson-04/lab04。
+在本讲目录运行 EXTRA_CXXFLAGS='-g -fsanitize=address,undefined -fno-omit-frame-pointer' bash ../../code/lesson-04/run.sh，通过，未出现 sanitizer 诊断。
+重新执行普通构建；连续启动程序 12 次，墙钟中位数 12.8 ms，包含启动、生成密钥和全套断言。
+摘要样本使用固定测试锁，正常付款使用运行时生成的 secp256k1 公私钥。
+24 个拒绝用例分别调用只读验证和提交，核对具体错误原因与完整账本对象的字节快照。
+第 01、02、03 讲原 run.sh 均成功退出。
+
+本次普通构建运行输出
+U:0 100000 -> B:0 60000 + B:1 39000 | fee=1000
+SIG4 preimage=131 bytes | validate_tx read only
+Bob presents his own key for Alice's U -> lock mismatch | ledger bytes unchanged
+Alice public key with Bob signature -> bad signature | ledger bytes unchanged
+change 60000 to 60001 -> bad signature | ledger bytes unchanged
+change recipient lock -> bad signature | ledger bytes unchanged
+chain 1 signature on chain 2 -> bad signature | ledger bytes unchanged
+chain 2 signature on chain 1 -> bad signature | ledger bytes unchanged
+output sum 100001 -> overspend | ledger bytes unchanged
+U listed twice -> duplicate input | ledger bytes unchanged
+unknown outpoint -> missing or spent | ledger bytes unchanged
+negative output -> output range | ledger bytes unchanged
+sum above MAX_MONEY -> output range | ledger bytes unchanged
+INT64_MAX output -> output range | ledger bytes unchanged
+empty inputs -> input count | ledger bytes unchanged
+too many inputs -> input count | ledger bytes unchanged
+empty outputs -> output count | ledger bytes unchanged
+too many outputs -> output count | ledger bytes unchanged
+oversize DER -> signature length | ledger bytes unchanged
+empty DER -> signature length | ledger bytes unchanged
+malformed DER -> bad signature | ledger bytes unchanged
+five live coins in four slots -> ledger full | ledger bytes unchanged
+reordered inputs -> bad signature | ledger bytes unchanged
+signature copied to input 1 -> bad signature | ledger bytes unchanged
+reordered outputs -> bad signature | ledger bytes unchanged
+U + V -> 80000 + 39000 | fee=1000 | 3 live coins
+commit -> V:0=20000 W:0=8000 B:0=60000 B:1=39000 | 4 live coins
+same-chain replay after commit -> missing or spent | ledger bytes unchanged
+PASS

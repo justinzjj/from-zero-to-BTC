@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UTXO 全景图 · 第 03 讲</title>
+<style>
+:root{color-scheme:dark;--bg:#202328;--panel:#30343b;--line:#4b515c;--ink:#edf0f5;--muted:#b8c1cc;--live:#8fd5c2;--focus:#edc47e;--spent:#eca8a1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1760px;margin:auto;padding:22px clamp(12px,2.5vw,44px) 50px}a{color:#b6d6ef;text-underline-offset:4px}header,.bar,.controls,.legend,.panelhead,.steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.panelhead{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.6vw,42px);letter-spacing:-.035em}h2{font-size:20px}header nav{display:flex;gap:16px}.bar{margin:12px 0;gap:10px 22px}.controls{gap:5px}.controls span,.legend,.eyebrow,small{color:var(--muted);font-size:13px}.eyebrow,code,.count{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}.eyebrow{letter-spacing:.04em}button{font:inherit;font-size:14px;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 11px;cursor:pointer}button:hover{border-color:var(--ink)}button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],.node.selected{color:var(--focus);border-color:var(--focus)}[hidden]{display:none!important}
+.frame{border:1px solid var(--line);border-radius:8px;overflow:hidden}.panelhead{background:#292d33;padding:10px 16px;border-bottom:1px solid var(--line)}.legend{gap:12px}.legend b{font-weight:500}.live{color:var(--live)}.spent{color:var(--spent)}.active{color:var(--focus)}
+#canvas{position:relative;isolation:isolate;padding:42px 3%;background:radial-gradient(circle,#434952 1px,transparent 1px) 0 0/18px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:70px clamp(40px,5.5vw,100px);align-items:stretch}
+#wires{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible}.wire{fill:none;stroke:#8896a6;stroke-width:1.5}.wire.on{stroke:var(--focus);stroke-width:3}.wire.keep{stroke:var(--live)}.wire.undo{stroke:var(--spent);stroke-dasharray:5 5}.node{position:relative;border:1px solid #59616e;border-radius:7px;background:var(--panel);min-width:0;padding:15px;box-shadow:0 4px 10px #1113}.node.on{border-color:var(--focus);box-shadow:inset 3px 0 var(--focus)}.node.dim{opacity:.67}.node .glyph{float:right;width:36px;height:36px;margin-left:5px;color:#b9cddd}.node h3{margin:4px 0 9px}.node h3 button{background:none;border:0;padding:0;text-align:left;font-weight:650;font-size:clamp(18px,1.5vw,24px);color:var(--ink)}.node p{color:#d3dbe5;font-size:15px;overflow-wrap:anywhere}.node .rows{margin-top:10px;display:grid;gap:5px}.row{padding:5px 8px;border-left:2px solid #778391;background:#262a30;font:14px/1.5 ui-monospace,"PingFang SC",monospace;overflow-wrap:anywhere}.row.live{border-color:var(--live)}.row.spent{border-color:var(--spent)}button.row{text-align:left;width:100%;border-radius:2px}.rows button:after{content:' ↗';float:right}.databox{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 13px;background:#282c32;border-top:1px solid var(--line);padding:10px 16px}.databox strong{color:var(--live);font-family:ui-monospace,monospace}.steps{margin:14px 0 8px}.steps .count{color:var(--focus)}#detail{padding:15px 0;border-bottom:1px solid var(--line)}#drill{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#drill:empty{display:none}#detail p{margin-top:4px;color:#d3dbe5}#options{display:flex;gap:5px;flex-wrap:wrap}.matrix{overflow-x:auto;margin-top:14px}.matrix table{border-collapse:collapse;width:100%;min-width:730px;font-size:15px;font-variant-numeric:tabular-nums}.matrix :is(td,th){text-align:left;border:1px solid var(--line);padding:9px;vertical-align:top}.matrix th{background:var(--panel)}.matrix .current{background:#3c372d;color:#f5d9a7}details{margin-top:16px}summary{cursor:pointer;color:#c7d8e7}details p{margin:10px 0}
+@media(max-width:760px){main{padding-top:12px}.bar{gap:8px}.controls{flex-wrap:wrap}.controls span{width:100%}.panelhead{padding:8px 10px}#canvas{grid-template-columns:1fr;padding:26px 28px;gap:35px}.node{padding:12px}.legend{font-size:12px}.node.dim{opacity:.84}.matrix th:first-child{position:sticky;left:0}.matrix th:first-child{min-width:90px}header nav{font-size:14px}.bar button{padding:5px 8px}}
+</style></head><body><main>
+<header><div><div class="eyebrow">第 03 讲 / UTXO 与最小账本</div><h1>一张旧输出，穿过整个网络</h1></div><nav><a href="课堂展示.html#page-2">返回三层存储</a><a href="讲义.md">讲义</a></nav></header>
+<div class="bar"><div class="controls" id="levels"><span>存储下钻</span><button data-level="1">L1 网络角色</button><button data-level="2">L2 区块与状态</button><button data-level="3">L3 输出字段</button></div>
+<div class="controls" id="routes"><span>流程走查</span><button data-route="ibd">① 从零同步</button><button data-route="mine">② 打包挖矿</button><button data-route="sync">③ 在线验块</button><button data-route="compare">④ 比较分工</button></div></div>
+<div id="steps" class="steps" hidden><button id="prev">上一步</button><span id="progress" class="count"></span><button id="next">下一步</button><b id="stepTitle"></b><a href="#matrix" id="jumpMatrix" hidden>查看对比矩阵 ↓</a></div>
+<div class="frame"><div class="panelhead"><div><h2 id="viewTitle"></h2><div class="legend"><b class="active">◇ 当前聚焦</b><b class="live">＋ 未花输出</b><b class="spent">− 已花引用</b></div></div><div id="options"></div><button id="home">返回全图</button></div>
+<div id="canvas"><svg id="wires" aria-hidden="true"></svg></div><div class="databox" id="state"></div></div>
+<section id="detail" aria-live="polite"><h2></h2><p></p><div id="drill"></div></section>
+<div class="matrix" id="matrix" hidden tabindex="0" aria-label="四类角色工作量对照，可横向滚动"></div>
+<details><summary>教学边界与源码入口</summary><p>#101～#103 为课堂编号，套用现代节点规则。图中只追踪 U、V、W、M、B；旧课桌面只追踪 Alice 和 Bob，所以有四行，加入矿工输出 M:0 后有五行。M:0 在表里仍须满足 coinbase 的 100 块成熟期。</p><p>ASIC 面板表示芯片的哈希工作；矿池控制器可从作业参数组装区块头。候选视图表示组块时的临时计算。缓存能否命中取决于本机已有结果与验证条件，耗时随硬件和区块内容变化。</p><p><a href="https://bips.dev/152/">BIP 152 紧凑区块</a> · <a href="https://github.com/bitcoin/bitcoin/blob/v29.0/src/script/sigcache.h">Core v29.0 签名缓存</a> · <a href="https://github.com/bitcoin/bitcoin/blob/v29.0/src/coins.h">Coin 与缓存视图</a> · <a href="https://github.com/bitcoin/bitcoin/blob/v29.0/src/validation.cpp">接块与撤块</a></p></details>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const coins = {
+ U:[101,100000,'Alice',0], V:[102,20000,'Alice',0], W:[102,8000,'Bob',0],
+ M:[103,null,'矿池',0], B0:[103,60000,'Bob',0], B1:[103,39000,'Alice',1]
+};
+const key = id => (id.startsWith('B')?'B':id)+':'+coins[id][3];
+const amount = id => coins[id][1]===null?'补贴 + 1,000':coins[id][1].toLocaleString('en-US');
+const old='U:0　V:0　W:0', end='V:0　W:0　M:0　B:0　B:1';
+const actors = {
+ pool:['矿工侧 / 全节点','矿池全节点','挑出交易 B，算出奖励，准备候选块。',['blocks/ · chainstate/','mempool → 候选临时视图'],'打包时读取 #102 的正式表；候选块可以丢弃。只有有效块接入活动链后才提交正式状态。'],
+ packet:['P2P / 区块传播','新区块 #103','把同一份付款证据交给不同的机器。',['80 B 区块头','tx[0] Coinbase　tx[1] B'],'块内有交易的输入和输出。各节点根据自己的旧表验证并算出新表。'],
+ online:['验证侧 / 已同步','在线验证全节点','已经验证到 #102，等待下一块。',['blocks/ · chainstate/','mempool · sigcache'],'入池时独立验交易。收到块后可复用本机验签结果，仍要核对区块、输入和金额。'],
+ asic:['矿工侧 / 哈希芯片','ASIC 矿机','只对 80 字节区块头反复尝试 nonce。',['SHA256d(header) ≤ target','无 UTXO 表'],'芯片搜索符合目标的区块头。猜完一轮可由控制器换作业；芯片无需打开交易或查询 U:0。'],
+ ibd:['验证侧 / 首次同步','新加入的全节点','空硬盘起步，按活动链顺序重放。',['#0 → … → #101 → #102 → #103','blocks/ · CCoinsViewCache → chainstate/'],'每块在前一块的结果上增量更新。短命输出若在同一缓存层刷新前创建并花掉，可能从未单独写入 LevelDB。'],
+ phone:['钱包侧 / SPV','手机轻钱包','跟踪区块头与自己的收款记录。',['80 B 头链 · 卡包 · Merkle 证明','无全量 blocks/，无 chainstate/'],'Merkle 路径能把 B 的 txid 连到区块头的根，证明它被收录；手机依赖有效工作量链的安全假设，不独立检查全网交易。']
+};
+const matrixRows=[
+ ['#0～#102 旧块','已同步，沿用表','已同步，沿用表','从 #0 顺序建表一次','跟踪头链'],
+ ['#103 的 PoW','芯片多次试 nonce','对给定头做 1 次双哈希','每个给定头 1 次双哈希','每个给定头 1 次双哈希'],
+ ['#103 的签名','全节点验；可命中缓存','命中复用，缺失则验','按规则验；通常无入池缓存','不验全块签名'],
+ ['#103 的 UTXO','草稿预演，接块才提交','查旧表并更新本块','在 #102 结果上继续更新','只更新自己的卡包'],
+ ['本地存储','节点有块、表、池；芯片无表','块、表、池与内存缓存','同步中累积块与状态','头链、自家记录与证明']
+];
+const flows={
+ ibd:[
+ ['空盘启动','先从第 0 块验证；别人直接发来的一张表不能证明每个键都有合法来历。','ibd','','∅'],
+ ['读到 #101','略过未画出的早期交易；验证 #101 后把 U:0 放入本地缓存。','packet ibd','packet-ibd','U:0'],
+ ['接上 #102','保留 U:0，再插入 Alice 的 V:0 和 Bob 的 W:0。','packet ibd','packet-ibd',old],
+ ['接上 #103','B 花掉 U:0；若尚未刷盘，缓存可抵消它的创建与花费，同时登记 M:0、B:0、B:1。','packet ibd','packet-ibd',end],
+ ['追平链尖','后续付款按键查当前表，接下一块时只处理新增的交易。','ibd','',end]],
+ mine:[
+ ['B 入池','矿池节点验收 B 后放进自己的 mempool，此时 U:0 仍在正式表。','pool','',old],
+ ['构造候选块','草稿中试花 U:0，差额 1,000 聪并入 Coinbase M:0，再用 M 与 B 的 txid 算出 Merkle 根。','pool packet','pool-packet',old],
+ ['搜索 nonce','ASIC 对不同的 80 B 头反复双哈希，直到发现满足目标的头；正式表仍停在 #102。','pool asic','pool-asic',old],
+ ['接块并广播','矿池节点验收胜出的 #103，提交状态更新，向同伴广播区块。','asic pool packet online','pool-packet packet-online',end]],
+ sync:[
+ ['入池时先验签','节点检查 B 的输入与授权，把通过的签名检查结果留在本机 sigcache。','online','',old],
+ ['重建紧凑区块','收到头、短 ID 和预填的 Coinbase，按短 ID 从本机池取 B；缺交易才向对方补取。','packet online','packet-online',old],
+ ['核对头的工作量','用给出的 nonce 对 80 B 头做一次双 SHA-256，再与目标比较。','packet online','packet-online',old],
+ ['验证交易并接块','仅查 #103 的输入，匹配的缓存省去重复验签；整块通过才删 U、加 M 与 B 的输出，再清理池中的 B。','online','',end]],
+ compare:[
+ ['矿池与矿机','矿池全节点验交易并更新表；ASIC 的大量试算全部花在寻找合格区块头上。','pool asic','pool-asic',end],
+ ['已同步节点','同一个头只需核对一次工作量；沿用 #102 的表和本机已有的授权验证结果。','online packet','packet-online',end],
+ ['首次同步节点','旧历史需要从头验证一次；抵达 #103 时，#102 已经提供了起点。','ibd packet','packet-ibd',end],
+ ['SPV 钱包','核对头链及属于自己的收款证明；手机没有全网状态表。','phone packet','packet-phone','无全网表']]
+};
+let level=1,route='',step=0,selected='',output='B0',after=true,edges=[];
+const canvas=$('canvas'), svg=$('wires');
+function button(text,action){const b=document.createElement('button');b.textContent=text;b.onclick=action;return b}
+// 小图标区分机器、区块与钱包，节点标题承担完整的无障碍名称。
+const glyphs={
+ pool:'M3 4h22v7H3z M3 16h22v7H3z M6 7h3 M6 19h3 M13 7h8 M13 19h8',
+ packet:'M3 8l11-6 11 6v13l-11 6-11-6z M3 8l11 6 11-6 M14 14v13',
+ online:'M3 3h22v12H3z M8 21h12 M14 15v6 M8 9l3 3 7-6',
+ asic:'M6 6h16v16H6z M10 10h8v8h-8z M9 2v4 M14 2v4 M19 2v4 M9 22v4 M14 22v4 M19 22v4 M2 9h4 M2 14h4 M2 19h4 M22 9h4 M22 14h4 M22 19h4',
+ ibd:'M3 16h22v8H3z M14 2v12 M9 9l5 5 5-5 M6 20h3',
+ phone:'M7 2h14v24H7z M11 5h6 M12 22h4'
+};
+function node(id,tag,title,desc,rows,explain){
+ const box=document.createElement('article');box.className='node';box.id='n-'+id;
+ const cap=document.createElement('div');cap.className='eyebrow';cap.textContent=tag;
+ const h=document.createElement('h3'), b=button(title,()=>focusNode(id,title,explain));h.append(b);
+ const p=document.createElement('p');p.textContent=desc;
+ const list=document.createElement('div');list.className='rows';
+ rows.forEach(item=>{
+  if(typeof item==='string'){const r=document.createElement('div');r.className='row';r.textContent=item;list.append(r);return}
+  const r=button(key(item.coin)+'　'+amount(item.coin)+' 聪 · '+coins[item.coin][2],()=>{output=item.coin;changeLevel(3);$('viewTitle').scrollIntoView({block:'start'})});
+  r.className='row '+(item.kind||'');r.dataset.coin=item.coin;list.append(r);
+ });
+ if(glyphs[id]){
+  const icon=document.createElementNS(svg.namespaceURI,'svg');
+  icon.setAttribute('viewBox','0 0 28 28');icon.setAttribute('aria-hidden','true');icon.setAttribute('class','glyph');
+  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',glyphs[id]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.3');icon.append(path);box.append(icon);
+ }
+ box.append(cap,h,p,list);canvas.append(box);
+ box.onclick=e=>{if(!e.target.closest('button'))focusNode(id,title,explain)};
+ return box;
+}
+function detail(title,body){const d=$('detail');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=body;$('drill').replaceChildren()}
+function focusNode(id,title,explain){
+ selected=id;detail(title,explain);highlight();
+ $('drill').append(button('返回全图',()=>$('home').click()));
+ if(level<3)$('drill').append(button(level===1?'下钻至区块与状态 →':'查看输出字段 →',()=>{changeLevel(level+1);$('viewTitle').scrollIntoView({block:'start'})}));
+ if(matchMedia('(max-width:760px)').matches)$('detail').scrollIntoView({block:'start'});
+}
+function changeLevel(n){level=n;route='';step=0;selected='';render()}
+function state(label,value){$('state').replaceChildren(document.createTextNode(label+'　'));const b=document.createElement('strong');b.textContent=value;$('state').append(b)}
+function macro(){
+ for(const [id,data] of Object.entries(actors))node(id,...data);
+ edges=[['pool','packet'],['packet','online'],['pool','asic'],['packet','ibd'],['packet','phone']];
+ state('本例 · #102 当前未花',old);
+ detail('从 U:0 开始','点矿池或验证节点查看本地存储，再下钻到 #103，看 B 的输入如何引用 #101 的旧输出。');
+}
+function storage(){
+ const list=(ids,kind)=>ids.map(coin=>({coin,kind}));
+ node('h101','blocks/blk*.dat','#101 · 交易 U','vout[0] 写下金额与 Alice 的锁。',list(['U']),'U:0 的创建记录一直留在 #101；这个块没有“已花”标记位。');
+ node('h102','blocks/blk*.dat','#102 · 交易 V、W','两笔旧收入，各有自己的第 0 个输出。',list(['V','W']),'接上 #103 后，V:0、W:0 无须在新区块内重抄。');
+ node('h103',after?'blocks/blk*.dat':'候选草稿','#103 · Coinbase 与 B','80 B 头：version、prev_hash、merkle_root、time、nBits、nonce；无全网 UTXO 状态根。',
+ ['tx[0] Coinbase',...list(['M']),'tx[1] B · vin[0] prevout = U:0 + 授权数据',...list(['B0','B1'])],'虚线回指 #101。输入按编号引用旧输出，授权材料由脚本或见证提供；两条 vout 写下新输出的金额和锁。');
+ node('undo','blocks/rev*.dat','撤销记录','撤下 #103 时，恢复被它花掉的旧 Coin。',after?list(['U'],'spent'):['尚无 #103 撤销记录'],'撤销数据按块和输入顺序保存旧 Coin；从交易输入取回键 U:0。撤块还要移走该块新增的输出。');
+ node('table','chainstate/ · LevelDB','当前 UTXO 表','每台全节点按 OutPoint 查表；C++ 的 class Ledger 是它的内存简化版。',list(after?['V','W','M','B0','B1']:['U','V','W'],'live'),'区块内没有 UTXO 表。绿色行表示未花，M:0 还需满足成熟期。点击任一行检查其字段。');
+ node('delta','本地状态转移',after?'已连接 #103':'停在 #102',after?'整块有效，提交删增。':'#103 仍是草稿，正式表保持三行。',after?['− U:0','＋ M:0、B:0、B:1','保留 V:0、W:0']:['输入 100,000 聪','付款 60,000 聪','找零 39,000 聪','差额 1,000 聪'],'交易 B 消费旧输出，Coinbase 领取区块补贴与 B 的手续费。本图假设矿工领足允许的金额。');
+ edges=[['h101','h102'],['h102','h103'],['h103','h101','undo'],['h102','table','keep'],[after?'h103':'h101','table','keep']];
+ if(after)edges.push(['h101','undo','undo'],['h103','delta']);
+ state(after?'#103 活动表':'#102 活动表',after?end:old);
+ detail('从一次引用读出两份事实','沿虚线回到 #101，仍能读到 U:0；切换接块前后，观察当前表和撤销记录。点击输出可看字节。');
+ for(const [value,title] of [[false,'接块前 #102'],[true,'接块后 #103']]){const b=button(title,()=>{after=value;selected='';render()});b.setAttribute('aria-pressed',after===value);$('options').append(b)}
+}
+function fields(){
+ const [height,value,owner,n]=coins[output], k=key(output), tx=k.split(':')[0];
+ const bytes=value===null?'补贴与费用之和 → 8 B 小端':Array.from({length:8},(_,i)=>Number(BigInt(value)>>BigInt(8*i)&255n).toString(16).padStart(2,'0')).join(' ');
+ node('wire','区块 / 序列化','CTxOut','此处以 P2WPKH 锁为例；示意脚本不对应真实地址。',['nValue · 8 B 小端',bytes,'长度 16（十六进制，22 B）','scriptPubKey = 00 14 + 20 B 公钥哈希'],'输出自身只写金额与锁。交易标识取自创建交易，输出序号取自 vout 中的位置。');
+ node('coin','chainstate/ · 逻辑键值','OutPoint → Coin',output==='U'?'#101 创建时的行；接上 #103 后移出表。':'接上 #103 后的行。',['Key = ('+tx+', '+n+')','nHeight = '+height,'fCoinBase = '+(output==='M'?'true':'false'),'out = '+amount(output)+' 聪 + '+owner+' 的锁'],'高度和 coinbase 标记由节点接块时补上。落盘键值会压缩编码，不能直接复制 C++ 对象内存。');
+ node('cpp','code/lesson-03/ledger.hpp','教学 Coin','固定数组里的同一条逻辑记录。',['OutPoint key { txid, index }','TxOut output { amount, recipient }',output==='M'?'实验省略 Coinbase 与成熟期':'amount = '+value+'；recipient = '+(owner==='Alice'?1:2)],'教学 Coin 把键和输出放进同一行，用数字代表收款人，省去脚本、高度与 coinbase 标记。实验夹具只初始化 U:0。');
+ edges=[['wire','coin'],['coin','cpp']];state('当前观察输出',k+'　'+amount(output)+' 聪 · '+owner);
+ detail('同一笔输出，三个位置','先找金额的 8 个字节，再找创建高度。高度只出现在节点提炼出的 Coin 中。');
+ for(const id of Object.keys(coins)){const b=button(key(id),()=>{output=id;selected='';render()});b.setAttribute('aria-pressed',id===output);$('options').append(b)}
+}
+function buildMatrix(){
+ const table=document.createElement('table');
+ const rows=[['#103 到来时','矿池 + ASIC','在线全节点','新全节点 IBD','手机 SPV'],...matrixRows];
+ rows.forEach((items,r)=>{const tr=table.insertRow();items.forEach((s,i)=>{
+  const cell=document.createElement(r===0||i===0?'th':'td');cell.textContent=s;
+  if(i===step+1)cell.className='current';tr.append(cell);
+ })});$('matrix').replaceChildren(table);
+}
+function scenario(){
+ const [title,story,,,balance]=flows[route][step];
+ $('progress').textContent=(step+1)+' / '+flows[route].length;
+ $('stepTitle').textContent=title;$('prev').disabled=step===0;$('next').disabled=step===flows[route].length-1;
+ state(route==='ibd'?'新节点 · 当前表':route==='mine'?'矿池 · 正式表':route==='sync'?'验证节点 · 正式表':'当前角色 · 全网表',balance);
+ detail(title,story);
+ const target=route==='ibd'?'ibd':route==='mine'?'pool':route==='sync'?'online':['pool','online','ibd','phone'][step];
+ const messages={
+ ibd:['chainstate 从空开始','＋ U:0','＋ V:0、W:0','− U:0　＋ M:0、B:0、B:1','链尖 #103 · 增量查询'],
+ mine:['mempool 收到 B','草稿含 M 与 B；正式表仍在 #102','ASIC 搜索中；正式表仍在 #102','接上 #103；B 已出池'],
+ sync:['mempool 有 B · 验签结果已缓存','取回 B · 块体已拼齐','头的双哈希 ≤ 目标','缓存命中 · 更新表 · B 出池'],
+ compare:['ASIC 多次试算','1 次头部双哈希','从 #0 重放一次','Merkle 路径 → 头部根']
+ };
+ const row=document.createElement('div');row.className='row';row.textContent=messages[route][step];$('n-'+target).querySelector('.rows').append(row);
+ if(route==='compare')buildMatrix();
+}
+function highlight(){
+ const info=route?flows[route][step]:null;
+ const neighbors=new Set([selected]);
+ for(const [a,b] of edges){if(a===selected)neighbors.add(b);if(b===selected)neighbors.add(a)}
+ for(const el of canvas.querySelectorAll('.node')){
+  const id=el.id.slice(2),on=selected?id===selected:info?.[2].split(' ').includes(id);
+  el.classList.toggle('on',!!on);el.classList.toggle('dim',selected?!neighbors.has(id):!!info&&!on);
+ }
+ draw();
+}
+function draw(){
+ svg.innerHTML='<defs></defs>';const ns=svg.namespaceURI;
+ for(const [kind,color] of Object.entries({base:'#8896a6',on:'#edc47e',keep:'#8fd5c2',undo:'#eca8a1'})){
+  const marker=document.createElementNS(ns,'marker');marker.id='arrow-'+kind;
+  for(const [k,v] of Object.entries({viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:6,markerHeight:6,orient:'auto'}))marker.setAttribute(k,v);
+  const tip=document.createElementNS(ns,'path');tip.setAttribute('d','M0 0 L8 4 L0 8 Z');tip.setAttribute('fill',color);marker.append(tip);svg.firstChild.append(marker);
+ }
+ const base=canvas.getBoundingClientRect(), narrow=matchMedia('(max-width:760px)').matches;
+ function bounds(el){const r=el.getBoundingClientRect();return {l:r.left-base.left,r:r.right-base.left,t:r.top-base.top,b:r.bottom-base.top,x:r.left-base.left+r.width/2,y:r.top-base.top+r.height/2}}
+ edges.forEach(([a,b,type],i)=>{
+  const source=$('n-'+a),dest=$('n-'+b),s=bounds(source),t=bounds(dest);
+  const ref=a==='h103'&&b==='h101';
+  let d;
+  if(ref){
+   const vin=bounds(source.querySelectorAll('.row')[2]),out=bounds(dest.querySelector('[data-coin=U]'));
+   const right=s.r+12,left=t.l-12;
+   d='M '+s.r+' '+vin.y+' H '+right+' V 12 H '+left+' V '+out.y+' H '+t.l;
+  }else if(narrow && Math.abs(t.t-s.b)>45){
+   const gutter=6+(i%4)*5;
+   d='M '+s.l+' '+s.y+' H '+gutter+' V '+t.y+' H '+t.l;
+  }else if(Math.abs(s.t-t.t)<3){
+   d='M '+s.r+' '+s.y+' H '+t.l;
+  }else{
+   const lane=s.b+(t.t-s.b)*(.35+.09*(i%4));
+   d='M '+s.x+' '+s.b+' V '+lane+' H '+t.x+' V '+t.t;
+  }
+  const active=selected?(a===selected||b===selected):route&&flows[route][step][3].split(' ').includes(a+'-'+b);
+  const path=document.createElementNS(ns,'path'),kind=active?'on':type||'base';
+  path.setAttribute('class','wire '+(type||'')+(active?' on':''));path.setAttribute('d',d);path.setAttribute('marker-end','url(#arrow-'+kind+')');svg.append(path);
+ });
+}
+function render(){
+ for(const n of canvas.querySelectorAll('.node'))n.remove();
+ $('options').replaceChildren();$('steps').hidden=!route;$('matrix').hidden=route!=='compare';$('jumpMatrix').hidden=route!=='compare';
+ $('viewTitle').textContent=['','网络与本地存储','区块记录如何变成未花表','一条输出的三种表示'][level];
+ document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.level)===level));
+ document.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.route===route));
+ if(level===1)macro();else if(level===2)storage();else fields();
+ if(route)scenario();highlight();
+}
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>changeLevel(Number(b.dataset.level)));
+document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{level=1;selected='';route=b.dataset.route;step=0;render()});
+$('prev').onclick=()=>{step--;selected='';render()};$('next').onclick=()=>{step++;selected='';render()};
+$('home').onclick=()=>{changeLevel(1);window.scrollTo(0,0)};
+new ResizeObserver(draw).observe(canvas);render();
+</script></main></body></html>

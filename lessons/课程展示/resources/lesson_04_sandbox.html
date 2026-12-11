@@ -1,0 +1,22 @@
+<div id="l4-sandbox">
+  <div class="l4-workbench">
+    <fieldset><legend>账本上的纸条</legend><div id="l4-notes"></div></fieldset>
+    <fieldset><legend>准备付款单</legend>
+      <div class="l4-fields">
+        <label>给 Bob（聪）<input id="l4-pay" inputmode="numeric" value="60000"></label>
+        <label>找给 Alice（聪）<input id="l4-change" inputmode="numeric" value="39000"></label>
+        <label>用谁的私钥签？<select id="l4-key"><option>Alice</option><option>Bob</option><option>Mallory</option></select></label>
+        <label>签完再动哪一项？<select id="l4-tamper"><option value="none">保持原样</option><option value="recipient">收款人换成 Mallory</option><option value="amount">付款增加 1 聪</option><option value="chain">换另一条链验证</option></select></label>
+      </div>
+      <p id="l4-inputs"></p>
+      <button type="button" id="l4-submit">提交安检</button>
+      <button type="button" id="l4-reset">重置桌面</button>
+    </fieldset>
+  </div>
+  <ol id="l4-gates" aria-label="节点逐项检查"><li>① 查旧纸条<span></span></li><li>② 查重复<span></span></li><li>③ 核对金额<span></span></li><li>④ 公钥对锁<span></span></li><li>⑤ 签名对内容<span></span></li></ol>
+  <p id="l4-verdict" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="l4-examples" role="group" aria-label="从初始桌面演示反例">
+    <span>从头试一次</span><button type="button" data-example="steal">Mallory 花 U:0</button><button type="button" data-example="redirect">签后换收款人</button><button type="button" data-example="duplicate">U:0 填两次</button><button type="button" data-example="replay">同一签单交两次</button>
+  </div>
+  <p class="l4-caption">可视化模型用短标签代指公钥的 HASH160，用签前、验时的内容比较演示验签。C++ 实验实际计算摘要并调用 ECDSA。</p>
+</div>

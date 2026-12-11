@@ -1,0 +1,267 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第04讲 · 授权验证与共用检查核心</title><style>
+:root{color-scheme:dark;--bg:#202328;--panel:#30343b;--line:#4b515c;--text:#edf0f5;--muted:#b2bbc8;--wire:#a9bcd3;--state:#88cec0;--gold:#e7be6d;--gold-bg:#4e4129}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:20px/1.65 "PingFang SC","Microsoft YaHei",sans-serif}a{color:#a5cbe9;text-underline-offset:.2em}button,input,select{font:inherit;color:inherit;background:var(--panel);border:1px solid #657180;border-radius:5px;padding:7px 12px}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:2px solid white;outline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:12px 3vw;font-size:14px}header nav{display:flex;gap:20px;flex-wrap:wrap}.brand{color:var(--muted)}main{max-width:1440px;margin:auto;padding:22px 4vw 100px}.slide{min-height:calc(100dvh - 180px)}.slide[hidden]{display:none}.part{color:var(--state);font-size:16px;margin:0 0 12px}.slide h1,.slide h2.slide-title{font-size:clamp(30px,3.2vw,46px);letter-spacing:-.035em;line-height:1.25;margin:0 0 14px}.question{font-size:22px;color:var(--muted);margin:0 0 26px}.slide h2:not(.slide-title),h3{font-size:23px;margin:8px 0 12px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}.columns>div{min-width:0}p{margin:12px 0}ul{padding-left:1.2em;margin:14px 0}li{margin:10px 0}b,strong{font-weight:650;color:#fff}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:19px}th,td{border-bottom:1px solid var(--line);padding:12px 16px;text-align:left;vertical-align:top}th{background:var(--panel);color:var(--muted);font-weight:500}td:first-child{color:var(--state)}pre{background:#262a30;border:1px solid var(--line);border-left:3px solid var(--wire);padding:18px 22px;overflow:auto;tab-size:4;font:17px/1.55 "SFMono-Regular",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{font-family:"SFMono-Regular",Consolas,monospace;color:#d7e5f4}p code,li code,td code{font-size:.88em}.formula{font-family:"Cambria Math","STIX Two Math","PingFang SC",serif;font-size:clamp(22px,2.3vw,31px);padding:20px 24px;background:var(--panel);border-left:3px solid var(--state);line-height:1.9;margin:16px 0;overflow-wrap:anywhere}.takeaway{border-top:1px solid var(--line);padding-top:17px;margin-top:24px;color:var(--state);font-size:19px}.source{font-size:14px;color:var(--muted);margin-top:20px}.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:24px 0}.flow span{border:1px solid var(--line);background:var(--panel);padding:12px 16px;border-radius:5px}.flow span+span:before{content:'→';color:var(--wire);margin-right:12px}.architecture{margin-top:24px;border:1px solid var(--line);background:radial-gradient(#424852 1px,transparent 1px) 0 0/22px 22px;border-radius:8px;overflow:auto}.architecture svg{display:block;width:100%;min-width:780px}.module{fill:var(--panel);stroke:#636d7a}.hot{fill:var(--gold-bg);stroke:var(--gold);stroke-width:2}.svg-label,.svg-text{fill:var(--text);font-size:17px}.svg-small{fill:#c5ced9;font-size:14px}.edge{stroke:var(--wire);stroke-width:2}footer{position:fixed;bottom:0;inset-inline:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 3vw;display:flex;align-items:center;gap:12px;font-size:15px;z-index:2}.progress{height:3px;position:absolute;top:-2px;left:0;background:var(--state);width:0}footer .spacer{flex:1}.hint{color:var(--muted)}dialog{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;width:min(850px,92vw);max-height:85dvh;padding:24px}dialog::backdrop{background:#000a}dialog nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}dialog a{display:block;padding:9px;border-bottom:1px solid var(--line);font-size:16px;text-decoration:none}dialog a[aria-current=page]{background:var(--panel);color:var(--state)}.dialog-head{display:flex;align-items:center;justify-content:space-between}form{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}form button{grid-column:2}.skip{position:fixed;top:-100px;background:var(--panel);z-index:10;padding:12px}.skip:focus{top:0}.reading .slide{display:block!important;min-height:0;border-bottom:1px solid var(--line);padding-bottom:60px;margin-bottom:60px}.reading main{max-width:1200px}.reading footer .paging{display:none}.reading .slide-title{scroll-margin-top:20px}
+@media(min-width:1500px){body{font-size:23px}table{font-size:21px}pre{font-size:19px}}
+@media(max-width:800px){body{font-size:18px}.columns{grid-template-columns:1fr;gap:12px}main{padding:22px 18px 120px}.question{font-size:19px}table{font-size:16px}th,td{padding:10px}pre{font-size:14px}.hint,.brand{display:none}header{font-size:13px}header nav{gap:12px}footer{gap:7px;flex-wrap:wrap}footer button{font-size:14px;padding:7px}dialog nav{grid-template-columns:1fr}.source{overflow-wrap:anywhere}}
+@media print{@page{size:landscape;margin:12mm}body{font-size:13pt;background:#fff;color:#111}header,footer,.skip,dialog{display:none!important}main{padding:0;max-width:none}.slide,.slide[hidden],.reading .slide{display:block!important;break-after:page;min-height:0;padding:0;margin:0;border:0}.slide:last-child{break-after:auto}.slide h1,.slide h2.slide-title{font-size:25pt}.question{font-size:15pt}.part,.takeaway,td:first-child{color:#24594e}b,strong,code{color:inherit}pre,.formula,th{background:#f3f4f6;color:#111}pre{font-size:10pt}table{font-size:12pt}a{color:#234e75}.source{font-size:9pt}.architecture{background:#262a30;print-color-adjust:exact}form{display:none}}
+.l4-row,.l4-grid,.l4-gates{display:grid;gap:14px;margin:18px 0}
+.l4-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.l4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.l4-tile,.l4-ticket{padding:16px 20px;background:#30343b;border:1px solid #4b515c;border-radius:7px;min-width:0}
+.l4-tile h3,.l4-ticket h3{margin:0 0 6px;font-size:21px}.l4-tile p,.l4-ticket p{margin:0;color:#c8cfd9}
+.l4-ticket{border-left:4px solid var(--gold);background:linear-gradient(108deg,#383630,#30343b 75%)}
+.l4-ticket strong{display:block;font:600 clamp(25px,3.2vw,43px)/1.25 'SFMono-Regular',Consolas,monospace;color:#f2d39a}.l4-ticket small{font-size:.45em}
+.l4-ticket code{font-size:16px}.l4-ticket p{margin-top:8px}
+.l4-gates{grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;counter-reset:gate}
+.l4-gates li{position:relative;counter-increment:gate;margin:0;padding:14px;border:1px solid var(--line);border-top:3px solid var(--wire);border-radius:4px;background:var(--panel)}
+.l4-gates li::before{content:counter(gate,decimal-leading-zero);display:block;font:16px/1.6 monospace;color:var(--wire)}
+.l4-gates li p{font-size:16px;line-height:1.5;margin:5px 0}.l4-gates li:nth-child(n+4){border-top-color:var(--gold)}
+.l4-sequence{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:17px 0}.l4-sequence b{padding:9px 14px;border:1px solid var(--line);background:var(--panel);border-radius:5px}.l4-sequence i{color:var(--wire);font-style:normal}
+.l4-return{display:inline-block;border-left:2px solid #e1a49d;border-bottom:2px solid #e1a49d;border-radius:0 0 0 6px;color:#f0b7aa;padding:0 0 5px 12px;margin:-7px 0 6px 1rem}
+.l4-detail{font-size:16px;color:#c1c9d4;margin:12px 0}.l4-detail summary{cursor:pointer;color:#b6cde0}.l4-detail p{margin:6px 0}
+.l4-sum{font:600 clamp(19px,2.8vw,38px)/1.5 'SFMono-Regular',Consolas,monospace;color:var(--state);margin:18px 0;overflow-wrap:anywhere}
+@media(max-width:900px){.l4-gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.l4-row,.l4-grid,.l4-gates{grid-template-columns:1fr}.l4-tile,.l4-ticket{padding:12px 15px}.l4-row,.l4-grid{gap:8px}.l4-sequence{gap:5px}.l4-sequence b{padding:5px 8px}}
+#l4-sandbox{font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+.l4-workbench,.l4-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+#l4-sandbox fieldset{margin:0;min-width:0;padding:8px 14px 12px;border:1px solid #505660;border-radius:6px}
+#l4-sandbox legend{padding:0 5px;color:#edf0f5;font-weight:650}
+#l4-notes{display:grid;gap:6px}
+#l4-notes button{width:100%;display:grid;grid-template-columns:3.3em 1fr auto;gap:2px 8px;text-align:left;align-items:center;border-left:4px solid #7e8998;padding:5px 10px}
+#l4-notes strong{text-align:right}
+#l4-notes small{grid-column:1/-1;color:#c3ccd7;font-size:13px}
+#l4-notes [aria-pressed=true]{border-color:#ecbf78;background:#39342c}
+#l4-notes [data-state=spent]{border-style:dashed;opacity:.78}
+#l4-notes [data-state=spent] :is(code,strong){text-decoration:line-through}
+#l4-notes [data-state=new]{border-left-color:#86d3b4}
+#l4-sandbox label{display:grid;gap:4px;color:#c7ced7}
+#l4-sandbox input,#l4-sandbox select{width:100%;min-width:0;padding:5px 7px}
+#l4-sandbox p{margin:8px 0}
+#l4-submit{background:#a8dccd;color:#152925;font-weight:650}
+#l4-gates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;gap:5px;margin:12px 0 0;padding:0}
+#l4-gates li{margin:0;background:#30343b;border-top:3px solid #636b75;padding:6px 9px}
+#l4-gates span{display:block;font-size:13px;color:#c7ced7}
+#l4-gates [data-state=active]{border-color:#ecbf78}
+#l4-gates [data-state=pass]{border-color:#8cd2b6}
+#l4-gates [data-state=fail]{border-color:#ff9f92;background:#493236}
+#l4-verdict{border-left:3px solid #879bad;padding:5px 10px}
+.l4-examples{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+.l4-examples button{padding:4px 9px}
+#l4-sandbox .l4-caption{font-size:13px;color:#b7c0cc}
+@media(max-width:760px){.l4-workbench{grid-template-columns:1fr}#l4-gates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:440px){#l4-gates{grid-template-columns:repeat(2,minmax(0,1fr))}.l4-fields{gap:6px}}
+
+#l4-sandbox:has([data-state=fail]) #l4-verdict{border-color:#ff9f92;color:#ffd1c9;background:#493236}
+@media(prefers-reduced-motion:no-preference){
+  #l4-notes [data-state=new]{animation:l4-enter .3s ease-out}
+  @keyframes l4-enter{from{transform:translateY(6px);opacity:.45}to{transform:none;opacity:1}}
+}
+</style></head><body>
+<a class="skip" href="#main">跳至课程内容</a><header><span class="brand">第04讲 · 授权验证与共用检查核心</span><nav aria-label="课程资源"><a href="../课程展示/课程展示.html">课程大纲</a><a href="../00-overview/btc-wallet.html">系统架构</a><a href="讲义.md">完整讲义</a><a href="../03-UTXO 与最小账本/课堂展示.html">第03讲</a></nav></header><main id="main"><section class="slide" id="page-1"><p class="part">第 04 讲 · 授权验证与共用检查核心 / 01</p><h1 class="slide-title" tabindex="-1">谁能花掉这张 8,000 聪的票？</h1><p class="question">第 03 讲结尾，Alice 指着 Bob 的 W:0 付款，金额检查竟然通过了。今天给每张票加一把锁。</p><div class="l4-row"><div class="l4-ticket"><code>U:0</code><strong>100,000 <small>聪</small></strong><p>🔒 Alice · <code>a17c…</code></p></div><div class="l4-ticket"><code>V:0</code><strong>20,000 <small>聪</small></strong><p>🔒 Alice · <code>a17c…</code></p></div><div class="l4-ticket"><code>W:0</code><strong>8,000 <small>聪</small></strong><p>🔒 Bob · <code>b082…</code></p></div></div><div class="l4-sequence"><b>钱包签付款单</b><i aria-hidden="true">→</i><b>节点核对旧票和签名</b><i aria-hidden="true">→</i><b>整笔通过才换票</b></div><p class="takeaway">下课时，你能解释为什么 Alice 的真签名也花不了 W:0，并用 C++ 证明被拒后每张旧票都还在。</p><p class="source"><a href="../00-overview/btc-wallet.html">钱包 W5 交易构造 · W6 签名与见证装配</a>　→　<a href="../00-overview/btc-full-node.html">节点 N3 单笔交易入池检查 · N5 共用交易与脚本检查 · N8 UTXO 视图</a></p></section><section class="slide" id="page-2"><p class="part">基础知识 / 02</p><h2 class="slide-title" tabindex="-1">单签花费条件</h2><p class="question">请指出两件东西分别来自哪里。谁能决定 W:0 要认哪把钥匙？</p><div class="l4-grid"><div class="l4-tile"><h3>旧票上早就写好的锁</h3><p>Bob 收钱时，输出记下了他压缩公钥的 20 字节指纹。节点现在从自己的 UTXO 视图中读出它。</p></div><div class="l4-tile"><h3>本次付款带来的证明</h3><p>花票的人交出压缩公钥和签名。节点先核对公钥指纹，再用这把公钥验签。</p></div></div><div class="l4-sequence"><b>33 字节压缩公钥</b><i aria-hidden="true">→</i><b>SHA-256</b><i aria-hidden="true">→</i><b>RIPEMD-160</b><i aria-hidden="true">→</i><b>20 字节 HASH160</b></div><p class="takeaway">公钥可以公开。Alice 即使抄到 Bob 的公钥，仍需要 Bob 为本次付款生成的有效签名。</p></section><section class="slide" id="page-3"><p class="part">基础知识 / 03</p><h2 class="slide-title" tabindex="-1">签名摘要与交易标识</h2><p class="question">假设 Alice 要签的是“含签名的整笔交易编号”。第一步该等谁？</p><div class="l4-sequence"><b>先算 txid</b><i aria-hidden="true">→</i><b>要有完整交易</b><i aria-hidden="true">→</i><b>要先有签名</b></div><div class="l4-return">↶ 如果签名又要等 txid，起点就绕回去了。</div><div class="l4-grid"><div class="l4-tile"><h3>① 签字前 · sighash</h3><p>节点和钱包把约定好的字段写成字节，得到签名预映像。对这些字节做一次 SHA-256，得到本课的签名摘要。</p></div><div class="l4-tile"><h3>② 签字后 · txid</h3><p>把公钥和签名装入交易，再对完整教学交易编码做双 SHA-256，得到交易标识。新票的编号由这个 txid 和输出序号组成。</p></div></div><details class="l4-detail"><summary>课后对照 · Bitcoin 的 txid 与 wtxid</summary><p>Bitcoin 的 txid 对无见证序列化做双 SHA-256，wtxid 对含见证序列化做双 SHA-256。第 06 讲再拆见证。</p></details></section><section class="slide" id="page-4"><p class="part">基础知识 / 04</p><h2 class="slide-title" tabindex="-1">签名预映像</h2><p class="question">给 Alice 的付款单划重点。如果有人改了找零，她原先的签名还应当管用吗？</p><div class="l4-row"><div class="l4-tile"><h3>哪条链、正在签哪个输入</h3><p>链标识来自验证上下文。输入从 0 编号，两张票即使都属于 Alice，也要各签自己的位置。</p></div><div class="l4-tile"><h3>全部旧票，保持输入顺序</h3><p>逐项绑定旧票编号、从视图查得的旧金额和旧锁。把输入换序也会改变签名内容。</p></div><div class="l4-tile"><h3>全部新票，保持输出顺序</h3><p>B:0 是 Bob 收 60,000 聪，B:1 是 Alice 找回 39,000 聪。每项都写金额和收款锁。</p></div></div><p class="takeaway">这些字段按固定格式编码，签名栏留在预映像之外。改链、调位置或改收款人，都要重新取得授权。</p><details class="l4-detail"><summary>课后对照 · SegWit v0</summary><p>BIP143 规定自己的字段和双 SHA-256 摘要。本课的链标识及全部旧币资料是教学协议的约定。</p></details></section><section class="slide" id="page-5"><p class="part">基础知识 / 05</p><h2 class="slide-title" tabindex="-1">用原始字节签，节点用同样的字节验</h2><p class="question">如果钱包先手算了 SHA-256，再把摘要交给消息接口，会多发生哪一步？</p><div class="l4-grid"><div class="l4-tile"><h3>钱包 · 持私钥</h3><p><code>sign_message</code> 接收预映像字节。OpenSSL 在接口内部完成一次 SHA-256，再用 secp256k1 上的 ECDSA 生成签名。</p></div><div class="l4-tile"><h3>节点 · 仅持公钥</h3><p><code>verify_message</code> 接收节点重建的预映像、交来的签名和已匹配旧锁的公钥。两边必须认同同一串字节。</p></div></div><p class="takeaway">把已经算好的摘要传给 sign_message，会在摘要上再哈希一次。正常节点仍按原预映像验签，这次付款会被拒绝。</p><p class="source"><a href="../../code/lesson-02/crypto.hpp">crypto.hpp</a></p></section><section class="slide" id="page-6"><p class="part">基础知识 / 06</p><h2 class="slide-title" tabindex="-1">共用验证器的五道门</h2><p class="question">先看一笔格式完整的付款。在哪一门，Alice 才会因为拿错钥匙被拦住？</p><ol class="l4-gates"><li><b>存在</b><p>按编号在当前视图查旧票。</p></li><li><b>无重复</b><p>每个编号只可用一次。</p></li><li><b>金额</b><p>检查范围与累计额，输出总额 ≤ 输入总额。</p></li><li><b>匹配旧锁</b><p>公钥的 HASH160 等于旧票上的锁。</p></li><li><b>签名有效</b><p>逐个输入重建预映像，用匹配的公钥验签。</p></li></ol><p class="takeaway">validate_tx 只读交易、链标识和当前 UTXO 视图。走完五道门，桌上的票一张也没动。</p><details class="l4-detail"><summary>课后 · 进入五道门之前</summary><p>程序先校验输入和输出数量等结构边界，保证后续循环可以安全地读每个字段。</p></details></section><section class="slide" id="page-7"><p class="part">基础知识 / 07</p><h2 class="slide-title" tabindex="-1">先预测第一处失败</h2><p class="question">三张付款单，证据各有不同。用手指先选出第几道门，然后展开核对。</p><div class="l4-row"><div class="l4-tile"><h3>① 偷花 W:0</h3><p>Alice 花 Bob 的 8,000 聪，金额够，用自己的公钥和私钥签。</p></div><div class="l4-tile"><h3>② 签后只改 1 聪</h3><p>签好正常付款后，把给 Bob 的 60,000 改成 60,001，找零不动。</p></div><div class="l4-tile"><h3>③ 在单上写 U:0 两次</h3><p>输入列表的两行都指向同一张仍在桌上的旧票。</p></div></div><details class="l4-detail"><summary>展开答案 · 哪道门，为什么？</summary><p>① 第 4 门，Alice 的公钥指纹对不上 Bob 的锁。② 第 5 门，手续费仍有 999 聪，金额过关，节点重建的签名内容已经改变。③ 第 2 门，两个引用都能查到，但同一张票只能数一次。</p></details><p class="takeaway">拒绝任意一笔后，再看看 U:0、V:0、W:0 是否仍在原处。</p></section><section class="slide" id="page-8"><p class="part">基础知识 / 08</p><h2 class="slide-title" tabindex="-1">只读验证与原子提交</h2><p class="question">验完一张付款单后，如果别人抢先花了 U:0，还能照着上次的“通过”直接换票吗？</p><div class="l4-grid"><div class="l4-tile"><h3>validate_tx · 检查</h3><p>读取眼前这份账本，给出结果或拒绝原因。只读检查可以重复；“刚才能花”仅针对当时的视图。</p></div><div class="l4-tile"><h3>apply_tx · 换票</h3><p>对当前视图重新调用同一验证器。通过后在临时视图撤旧票、添新票。所有操作成功才一次提交。</p></div></div><div class="l4-sequence"><b>当前账本</b><i aria-hidden="true">→</i><b>重新验证</b><i aria-hidden="true">→</i><b>在副本换票</b><i aria-hidden="true">→</i><b>成功后提交</b></div><p class="takeaway">程序会预先检查槽位够不够。放不下所有新票时直接拒绝，原账本仍保留每个旧编号、旧金额和旧锁。</p></section><section class="slide" id="page-9"><p class="part">基础知识 / 09</p><h2 class="slide-title" tabindex="-1">一笔获准的付款</h2><p class="question">现在 Alice 用自己的 U:0 付款。哪两张票从头到尾都留在桌上？</p><div class="l4-sum">100,000 − 60,000 − 39,000 = 1,000 聪</div><div class="l4-grid"><div class="l4-tile"><h3>付款前 · 三张</h3><p>U:0　100,000　Alice<br>V:0　20,000　Alice<br>W:0　8,000　Bob</p></div><div class="l4-tile"><h3>付款后 · 四张</h3><p>V:0、W:0 原样保留。<br>B:0　60,000　Bob 收款<br>B:1　39,000　Alice 找零</p></div></div><p class="takeaway">B 代指签完这笔交易后算出的 txid。手续费是差额。若再次提交原交易，第一道门已找不到 U:0。</p></section><section class="slide" id="page-10"><p class="part">动手推演 / 10</p><h2 class="slide-title" tabindex="-1">授权验证沙盒</h2><p class="question">先预测会停在哪道门，再运行检查。请比较提交前后的旧票、金额和锁。</p><div id="l4-sandbox">
+  <div class="l4-workbench">
+    <fieldset><legend>账本上的纸条</legend><div id="l4-notes"></div></fieldset>
+    <fieldset><legend>准备付款单</legend>
+      <div class="l4-fields">
+        <label>给 Bob（聪）<input id="l4-pay" inputmode="numeric" value="60000"></label>
+        <label>找给 Alice（聪）<input id="l4-change" inputmode="numeric" value="39000"></label>
+        <label>用谁的私钥签？<select id="l4-key"><option>Alice</option><option>Bob</option><option>Mallory</option></select></label>
+        <label>签完再动哪一项？<select id="l4-tamper"><option value="none">保持原样</option><option value="recipient">收款人换成 Mallory</option><option value="amount">付款增加 1 聪</option><option value="chain">换另一条链验证</option></select></label>
+      </div>
+      <p id="l4-inputs"></p>
+      <button type="button" id="l4-submit">提交安检</button>
+      <button type="button" id="l4-reset">重置桌面</button>
+    </fieldset>
+  </div>
+  <ol id="l4-gates" aria-label="节点逐项检查"><li>① 查旧纸条<span></span></li><li>② 查重复<span></span></li><li>③ 核对金额<span></span></li><li>④ 公钥对锁<span></span></li><li>⑤ 签名对内容<span></span></li></ol>
+  <p id="l4-verdict" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="l4-examples" role="group" aria-label="从初始桌面演示反例">
+    <span>从头试一次</span><button type="button" data-example="steal">Mallory 花 U:0</button><button type="button" data-example="redirect">签后换收款人</button><button type="button" data-example="duplicate">U:0 填两次</button><button type="button" data-example="replay">同一签单交两次</button>
+  </div>
+  <p class="l4-caption">可视化模型用短标签代指公钥的 HASH160，用签前、验时的内容比较演示验签。C++ 实验实际计算摘要并调用 ECDSA。</p>
+</div>
+</section><section class="slide" id="page-11"><p class="part">实验尝试 / 11</p><h2 class="slide-title" tabindex="-1">运行同一笔 C++ 付款</h2><p class="question">从 from-zero-to-BTC 仓库根目录运行。先在纸上圈出应该消失的编号和两个新编号。</p><pre><code>bash code/lesson-04/run.sh</code></pre><div class="l4-grid"><div class="l4-tile"><h3>实验环境</h3><p>C++17 编译器与 OpenSSL 3。脚本编译可运行参考实现，并执行正常付款及拒绝实验。</p></div><div class="l4-tile"><h3>沿着文件追付款</h3><p><a href="../../code/lesson-04/ledger.hpp">ledger.hpp</a> 声明交易、验证上下文和结果。<a href="../../code/lesson-04/ledger.cpp">ledger.cpp</a> 实现检查与提交。<a href="../../code/lesson-04/lab04.cpp">lab04.cpp</a> 构造付款和失败用例。</p></div></div><p class="takeaway">核对固定的手续费 1,000 聪和各张票的金额、归属。密钥与签名由库生成，每次运行的指纹和交易编号可以不同。</p><p class="source"><a href="../../code/lesson-04/run.sh">run.sh</a></p></section><section class="slide" id="page-12"><p class="part">实验尝试 / 12</p><h2 class="slide-title" tabindex="-1">在函数签名里找出谁能改账</h2><p class="question">先指给同桌看：哪一个参数只准读？哪一个参数代表提交后要改变的状态？</p><pre><code>Result validate_tx(const Ledger&amp; view, const Transaction&amp; tx);
+
+Result apply_tx(Ledger&amp; view, const Transaction&amp; tx);</code></pre><p class="takeaway">对同一份账本做两次 validate_tx，结果应该一致。第一次 apply_tx 成功后再提交一次，旧输入已花，应在存在性检查被拒。</p><p class="source"><a href="../../code/lesson-04/ledger.hpp">ledger.hpp</a> · <a href="../../code/lesson-04/ledger.cpp">ledger.cpp</a></p></section><section class="slide" id="page-13"><p class="part">实验尝试 / 13</p><h2 class="slide-title" tabindex="-1">用反例检验账本</h2><p class="question">每次从独立起点开始。先预测原因，再读实验断言怎样比较失败前后的账本。</p><div class="table-wrap"><table><thead><tr><th scope="col">只改变这一项</th><th scope="col">应当看到什么</th></tr></thead><tbody><tr><td>输出超过旧票，比如 60,000 + 40,001</td><td>金额门拒绝，U:0 仍可用。</td></tr><tr><td>签后把 Bob 的钱增加 1 聪</td><td>金额仍够，验签门拒绝。</td></tr><tr><td>两张票属于 Alice，把第一个输入的签名复制给第二个</td><td>公钥锁匹配。签名绑定输入位置，验签门拒绝。</td></tr><tr><td>签名后换到另一条教学链验证</td><td>重新构造的预映像含另一个链标识，旧签名失效。</td></tr></tbody></table></div><details class="l4-detail"><summary>课后 · 测量验证代价</summary><p>固定账本和交易，单独重复只读验证，用单调时钟记录总时长和次数。增加输入后比较每笔耗时，同时记录预映像字节数、签名长度与临时视图大小。</p></details><p class="source"><a href="../../code/lesson-04/lab04.cpp">lab04.cpp</a></p></section><section class="slide" id="page-14"><p class="part">实验尝试 / 14</p><h2 class="slide-title" tabindex="-1">让入池与验块共用同一套检查</h2><p class="question">同一笔付款交到两个地方，为什么一个地方查得到 U:0，另一个却可能查不到？</p><div class="l4-grid"><div class="l4-tile"><h3>第 10 讲 · 检查区块</h3><p>从父块的账本出发，按区块里的交易顺序更新临时视图。后面的交易看到前面已经造成的变化。</p></div><div class="l4-tile"><h3>第 11 讲 · 入池与模板选取</h3><p>入池在相应视图中调用共用检查，再处理池内冲突与策略。从池中选交易组成模板时还要考虑先后依赖。</p></div></div><p class="takeaway">两处都把自己的上下文交给同一个 validate_tx。下一课沿着输出上的锁追下去，看钱包怎样把收款地址还原成脚本。</p><details class="l4-detail"><summary>课后 · Bitcoin Core v29.0 的检查入口</summary><p><a href="https://github.com/bitcoin/bitcoin/blob/v29.0/src/consensus/tx_check.cpp" target="_blank" rel="noopener">CheckTransaction ↗</a> · <a href="https://github.com/bitcoin/bitcoin/blob/v29.0/src/consensus/tx_verify.cpp" target="_blank" rel="noopener">CheckTxInputs ↗</a> · <a href="https://github.com/bitcoin/bitcoin/blob/v29.0/src/script/interpreter.cpp" target="_blank" rel="noopener">VerifyScript / SignatureHash ↗</a>。Core 按不同职责分层，共识检查之外还有独立的入池策略。</p></details><p class="source"><a href="../课程展示/课程大纲.md#lesson-5">第 05 讲 · 地址、脚本与交易字段对照</a></p></section></main>
+<footer><div class="progress"></div><button id="toc">目录</button><button id="reading" aria-pressed="false">连续阅读</button><button id="fullscreen">全屏</button><span class="spacer"></span><span class="hint">← → 翻页</span><button id="prev" class="paging">上一页</button><span id="count" aria-live="polite"></span><button id="next" class="paging">下一页</button></footer>
+<dialog aria-labelledby="toc-title"><div class="dialog-head"><h2 id="toc-title">第04讲 · 授权验证与共用检查核心</h2><button id="close">关闭</button></div><nav aria-label="课内目录"><a href="#page-1" data-goto="0">01　谁能花掉这张 8,000 聪的票？</a><a href="#page-2" data-goto="1">02　单签花费条件</a><a href="#page-3" data-goto="2">03　签名摘要与交易标识</a><a href="#page-4" data-goto="3">04　签名预映像</a><a href="#page-5" data-goto="4">05　用原始字节签，节点用同样的字节验</a><a href="#page-6" data-goto="5">06　共用验证器的五道门</a><a href="#page-7" data-goto="6">07　先预测第一处失败</a><a href="#page-8" data-goto="7">08　只读验证与原子提交</a><a href="#page-9" data-goto="8">09　一笔获准的付款</a><a href="#page-10" data-goto="9">10　授权验证沙盒</a><a href="#page-11" data-goto="10">11　运行同一笔 C++ 付款</a><a href="#page-12" data-goto="11">12　在函数签名里找出谁能改账</a><a href="#page-13" data-goto="12">13　用反例检验账本</a><a href="#page-14" data-goto="13">14　让入池与验块共用同一套检查</a></nav></dialog><script>
+const slides=[...document.querySelectorAll('.slide')], dialog=document.querySelector('dialog');
+let current=0,reading=false;
+const prev=document.querySelector('#prev'),next=document.querySelector('#next'),count=document.querySelector('#count');
+function show(i,focus=false){current=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.hidden=!reading&&j!==current);prev.disabled=current===0;next.disabled=current===slides.length-1;count.textContent=`${current+1} / ${slides.length}`;document.querySelector('.progress').style.width=`${100*(current+1)/slides.length}%`;document.querySelectorAll('[data-goto]').forEach((a,j)=>{if(j===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});history.replaceState(null,'',`#page-${current+1}`);if(!reading)window.scrollTo(0,0);if(focus){const h=slides[current].querySelector('.slide-title');h.focus({preventScroll:true});if(reading)h.scrollIntoView()}}
+prev.onclick=()=>show(current-1,true);next.onclick=()=>show(current+1,true);
+document.querySelector('#toc').onclick=()=>dialog.showModal();document.querySelector('#close').onclick=()=>dialog.close();
+document.querySelectorAll('[data-goto]').forEach(a=>a.onclick=ev=>{ev.preventDefault();dialog.close();show(Number(a.dataset.goto),true)});
+document.querySelector('#reading').onclick=()=>{reading=!reading;document.body.classList.toggle('reading',reading);document.querySelector('#reading').textContent=reading?'分页展示':'连续阅读';document.querySelector('#reading').setAttribute('aria-pressed',reading);show(current,true)};
+const full=document.querySelector('#fullscreen');if(!document.fullscreenEnabled)full.hidden=true;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.textContent='全屏不可用'}};document.addEventListener('fullscreenchange',()=>full.textContent=document.fullscreenElement?'退出全屏':'全屏');
+document.addEventListener('keydown',ev=>{if(reading||dialog.open||ev.altKey||ev.metaKey||ev.ctrlKey||ev.target.closest('input,textarea,select,button,a,[contenteditable]'))return;let target;if(['ArrowRight','PageDown'].includes(ev.key))target=current+1;if(['ArrowLeft','PageUp'].includes(ev.key))target=current-1;if(ev.key==='Home')target=0;if(ev.key==='End')target=slides.length-1;if(target!==undefined){ev.preventDefault();show(target,true)}});
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#page-(\d+)$/);if(m)show(Number(m[1])-1,true)});
+const initial=location.hash.match(/^#page-(\d+)$/);show(initial?Number(initial[1])-1:0);
+const form=document.querySelector('#amount-form');if(form){function calculate(ev){ev?.preventDefault();const output=document.querySelector('#amount-output');try{const s=document.querySelector('#amount').value,rs=document.querySelector('#recipient').value;if(s.length>32||!/^\d+(\.\d{1,8})?$/.test(s))throw Error('金额格式无效：数字＋最多8位小数，不接受空白或符号');const [w,f='']=s.split('.');const amount=BigInt(w)*100000000n+BigInt(f.padEnd(8,'0'));if(amount>2100000000000000n)throw Error('金额超过 MAX_MONEY');if(!/^\d{1,10}$/.test(rs)||BigInt(rs)>4294967295n)throw Error('收款标识超出 uint32');const le=(v,n)=>Array.from({length:n},(_,i)=>Number((v>>BigInt(8*i))&255n).toString(16).padStart(2,'0')).join(' ');output.textContent=`amount_sat=${amount}\nversion   | recipient   | amount\n01        | ${le(BigInt(rs),4)} | ${le(amount,8)}\nwire_bytes=13`}catch(err){output.textContent=`拒绝：${err.message}`}}form.addEventListener('submit',calculate);calculate()}
+;(() => {
+  const desk = document.getElementById('l4-sandbox');
+  const get = name => desk.querySelector('#l4-' + name);
+  const gates = [...get('gates').children];
+  const lock = {Alice: 'a17c…', Bob: 'b082…', Mallory: 'e491…'};
+  const maximum = 2100000000000000;
+  const fmt = n => n.toLocaleString('en-US');
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const pace = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 310;
+  let notes, selected, completed, revision = 0;
+
+  function gate(index, state, label) {
+    gates[index].dataset.state = state;
+    gates[index].querySelector('span').textContent = label;
+  }
+
+  function clear() {
+    revision++;
+    gates.forEach((_, i) => gate(i, 'wait', '待检查'));
+    get('verdict').textContent = '先预测能过几关，再提交付款单。';
+  }
+
+  function showInputs() {
+    get('inputs').textContent = '输入　' + (selected.join(' + ') || '请点选纸条');
+  }
+
+  function showNotes() {
+    get('notes').replaceChildren(...notes.map(note => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.note = note.id;
+      btn.dataset.state = note.spent ? 'spent' : note.fresh ? 'new' : 'available';
+      btn.disabled = Boolean(note.spent);
+      const picked = !note.spent && selected.includes(note.id);
+      btn.setAttribute('aria-pressed', String(picked));
+      const status = note.spent ? '已花' : picked ? '✓ 已选' : note.fresh ? '新增' : '可选';
+      for (const [tag, value] of [['code', note.id], ['strong', fmt(note.value) + ' 聪'],
+                                 ['span', status], ['small', '🔒 ' + note.owner + ' 的锁 · ' + lock[note.owner]]]) {
+        const child = document.createElement(tag);
+        child.textContent = value;
+        btn.appendChild(child);
+      }
+      btn.onclick = () => {
+        selected = picked ? selected.filter(id => id !== note.id) : [...selected, note.id];
+        clear();
+        showNotes();
+        get('notes').querySelector('[data-note="' + note.id + '"]').focus();
+      };
+      return btn;
+    }));
+    showInputs();
+  }
+
+  function reset() {
+    notes = [
+      {id:'U:0', owner:'Alice', value:100000},
+      {id:'V:0', owner:'Alice', value:20000},
+      {id:'W:0', owner:'Bob', value:8000}
+    ];
+    selected = ['U:0'];
+    completed = 0;
+    get('pay').value = '60000';
+    get('change').value = '39000';
+    get('key').value = 'Alice';
+    get('tamper').value = 'none';
+    clear();
+    showNotes();
+  }
+
+  function amount(raw) {
+    const n = Number(raw);
+    return /^\d+$/.test(raw) && Number.isSafeInteger(n) && n <= maximum ? n : NaN;
+  }
+
+  // 每个输入的模拟签名保留签署时的完整字段。屏幕上的缩写不参与比较。
+  function message(tx, i, oldCoins) {
+    const previous = oldCoins.map((coin, j) => [tx.ids[j], coin.value, coin.owner]);
+    return JSON.stringify([tx.chain, i, previous, tx.outputs]);
+  }
+
+  function makePayment() {
+    const tx = {chain:'课堂链 A', ids:[...selected], outputs:[
+      {owner:'Bob', value:amount(get('pay').value)},
+      {owner:'Alice', value:amount(get('change').value)}
+    ]};
+    const signer = get('key').value;
+    const oldCoins = tx.ids.map(id => notes.find(note => note.id === id && !note.spent));
+    const proofs = oldCoins.every(Boolean)
+      ? oldCoins.map((_, i) => ({signer, signed:message(tx, i, oldCoins)}))
+      : [];
+    switch (get('tamper').value) {
+      case 'recipient': tx.outputs[0].owner = 'Mallory'; break;
+      case 'amount': tx.outputs[0].value++; break;
+      case 'chain': tx.chain = '课堂链 B'; break;
+    }
+    return {tx, proofs};
+  }
+
+  async function validate(payment, token, prefix) {
+    const {tx, proofs} = payment;
+    const inputs = tx.ids.map(id => notes.find(note => note.id === id && !note.spent));
+    const incoming = inputs.reduce((sum, note) => sum + (note?.value || 0), 0);
+    const outgoing = tx.outputs.reduce((sum, output) => sum + output.value, 0);
+    const fee = incoming - outgoing;
+    const wrongLock = inputs.find((note, i) => note && note.owner !== proofs[i]?.signer);
+    const changeReason = {recipient:'Bob 换成了 Mallory', amount:'付款增加了 1 聪', chain:'签在课堂链 A，现在按课堂链 B 验证'};
+    const decisions = [
+      () => !inputs.length ? '付款单还没有输入' : inputs.includes(undefined) ? tx.ids[inputs.indexOf(undefined)] + ' 已花，桌上找不到' : '',
+      () => new Set(tx.ids).size < tx.ids.length ? '同一张纸条 ' + tx.ids.find((id, i) => tx.ids.indexOf(id) < i) + ' 被填了两次' : '',
+      () => !Number.isSafeInteger(outgoing) || outgoing > maximum || incoming > maximum ? '每项金额和合计都要是范围内的整数聪' : fee < 0 ? '输出比输入多 ' + fmt(-fee) + ' 聪' : '',
+      () => wrongLock ? wrongLock.id + ' 锁住 ' + lock[wrongLock.owner] + '，出示的公钥对应 ' + lock[proofs[inputs.indexOf(wrongLock)].signer] : '',
+      () => inputs.every((_, i) => proofs[i].signed === message(tx, i, inputs)) ? '' : changeReason[get('tamper').value] + '，签名对应的内容已改变'
+    ];
+    const ok = ['✓ 都可花','✓ 各用一次','✓ 手续费 ' + fmt(fee) + ' 聪','✓ 每把锁都匹配','✓ 授权内容相同'];
+    gates.forEach((_, i) => gate(i, 'wait', '待检查'));
+    for (let i = 0; i < decisions.length; i++) {
+      gate(i, 'active', '检查中…');
+      get('verdict').textContent = prefix + '节点正在检查第 ' + (i + 1) + ' 关。';
+      await delay(pace);
+      if (token !== revision) return false;
+      const error = decisions[i]();
+      if (error) {
+        gate(i, 'fail', '✕ 拒绝');
+        get('verdict').textContent = prefix + '第 ' + (i + 1) + ' 关拒绝：' + error + '。真实账本保持原样。';
+        return false;
+      }
+      gate(i, 'pass', ok[i]);
+    }
+    const label = completed < 25 ? String.fromCharCode(66 + completed) : 'Tx' + (completed + 1);
+    completed++;
+    inputs.forEach(coin => {coin.spent = true;});
+    notes.push(...tx.outputs.map((out, i) => ({id:label + ':' + i, ...out, fresh:true})));
+    selected = [];
+    showNotes();
+    get('verdict').textContent = prefix + '五关通过。划掉 ' + tx.ids.join('、') + '，放入 ' + label + ':0 和 ' + label + ':1。手续费 ' + fmt(fee) + ' 聪。';
+    return true;
+  }
+
+  async function run(example) {
+    if (example) reset();
+    if (example === 'steal') get('key').value = 'Mallory';
+    if (example === 'redirect') get('tamper').value = 'recipient';
+    if (example === 'duplicate') selected.push('U:0');
+    showInputs();
+    const token = ++revision;
+    const payment = makePayment();
+    const accepted = await validate(payment, token, example === 'replay' ? '第一次提交 · ' : '');
+    if (example === 'replay' && accepted) {
+      await delay(pace * 2);
+      if (token !== revision) return;
+      selected = [...payment.tx.ids];
+      showInputs();
+      await validate(payment, token, '第一次已接受。同一签单再次提交 · ');
+    }
+  }
+
+  get('submit').onclick = () => run();
+  get('reset').onclick = reset;
+  desk.querySelectorAll('[data-example]').forEach(btn => {
+    btn.onclick = () => run(btn.dataset.example);
+  });
+  for (const name of ['pay', 'change', 'key', 'tamper']) {
+    get(name).addEventListener('input', clear);
+    get(name).addEventListener('change', clear);
+  }
+  reset();
+})();
+</script></body></html>

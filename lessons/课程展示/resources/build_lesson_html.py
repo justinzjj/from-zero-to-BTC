@@ -175,18 +175,22 @@ const initial=location.hash.match(/^#page-(\\d+)$/);show(initial?Number(initial[
 const form=document.querySelector('#amount-form');if(form){function calculate(ev){ev?.preventDefault();const output=document.querySelector('#amount-output');try{const s=document.querySelector('#amount').value,rs=document.querySelector('#recipient').value;if(s.length>32||!/^\\d+(\\.\\d{1,8})?$/.test(s))throw Error('金额格式无效：数字＋最多8位小数，不接受空白或符号');const [w,f='']=s.split('.');const amount=BigInt(w)*100000000n+BigInt(f.padEnd(8,'0'));if(amount>2100000000000000n)throw Error('金额超过 MAX_MONEY');if(!/^\\d{1,10}$/.test(rs)||BigInt(rs)>4294967295n)throw Error('收款标识超出 uint32');const le=(v,n)=>Array.from({length:n},(_,i)=>Number((v>>BigInt(8*i))&255n).toString(16).padStart(2,'0')).join(' ');output.textContent=`amount_sat=${amount}\\nversion   | recipient   | amount\\n01        | ${le(BigInt(rs),4)} | ${le(amount,8)}\\nwire_bytes=13`}catch(err){output.textContent=`拒绝：${err.message}`}}form.addEventListener('submit',calculate);calculate()}
 '''
 
-def build(n,slides, *, adjacent=None, lesson_title=None, extra_css="", extra_js=""):
+def build(n,slides, *, adjacent=None, next_lesson=None, lesson_title=None, extra_css="", extra_js="", nav_extra=""):
     directory=next(LESSONS.glob(f'{n:02}-*'))
     adjacent = 3-n if adjacent is None else adjacent
     other=next(LESSONS.glob(f'{adjacent:02}-*'))
     title=f'第{n:02}讲 · '+(lesson_title or ('字节、金额与确定性编码' if n==1 else '密钥、哈希与数字签名'))
+    next_link = ""
+    if next_lesson is not None:
+        following = next(LESSONS.glob(f'{next_lesson:02}-*'))
+        next_link = f'<a href="../{following.name}/课堂展示.html">第{next_lesson:02}讲</a>'
     sections=[]
     for i,s in enumerate(slides):
         tag='h1' if i==0 else 'h2'
         sections.append(f'<section class="slide" id="page-{i+1}"><p class="part">{s["part"]} / {i+1:02}</p><{tag} class="slide-title" tabindex="-1">{s["title"]}</{tag}><p class="question">{s["q"]}</p>{s["body"]}'+(f'<p class="source">{s["source"]}</p>' if s['source'] else '')+'</section>')
     toc=''.join(f'<a href="#page-{i+1}" data-goto="{i}">{i+1:02}　{s["title"]}</a>' for i,s in enumerate(slides))
     html=f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}{extra_css}</style></head><body>
-<a class="skip" href="#main">跳至课程内容</a><header><span class="brand">{title}</span><nav aria-label="课程资源"><a href="../课程展示/课程展示.html">课程大纲</a><a href="../00-overview/btc-wallet.html">系统架构</a><a href="讲义.md">完整讲义</a><a href="../{other.name}/课堂展示.html">第{adjacent:02}讲</a></nav></header><main id="main">{''.join(sections)}</main>
+<a class="skip" href="#main">跳至课程内容</a><header><span class="brand">{title}</span><nav aria-label="课程资源"><a href="../课程展示/课程展示.html">课程大纲</a><a href="../00-overview/btc-wallet.html">系统架构</a><a href="讲义.md">完整讲义</a><a href="../{other.name}/课堂展示.html">第{adjacent:02}讲</a>{next_link}{nav_extra}</nav></header><main id="main">{''.join(sections)}</main>
 <footer><div class="progress"></div><button id="toc">目录</button><button id="reading" aria-pressed="false">连续阅读</button><button id="fullscreen">全屏</button><span class="spacer"></span><span class="hint">← → 翻页</span><button id="prev" class="paging">上一页</button><span id="count" aria-live="polite"></span><button id="next" class="paging">下一页</button></footer>
 <dialog aria-labelledby="toc-title"><div class="dialog-head"><h2 id="toc-title">{title}</h2><button id="close">关闭</button></div><nav aria-label="课内目录">{toc}</nav></dialog><script>{JS}{extra_js}</script></body></html>'''
     (directory/'课堂展示.html').write_text(html)
